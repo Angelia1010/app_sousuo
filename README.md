@@ -23,7 +23,7 @@ npm install
 npm run dev                   # http://localhost:5173 ，/api 代理到 8000
 ```
 
-**Windows 安装包**：双击 `packaging\windows\build_windows.bat` 一键打包成 `setup.exe`，也可以由 GitHub Actions 自动打包，详见 [docs/WINDOWS_PACKAGE.md](docs/WINDOWS_PACKAGE.md)。
+**Windows 安装包**：双击 `packaging\windows\build_windows.bat` 一键打包成 `setup.exe`，也可以由 GitHub Actions 自动打包，详见 [docs/WINDOWS_PACKAGE.md](docs/WINDOWS_PACKAGE.md)；安装和使用步骤见 [docs/安装使用说明.md](docs/安装使用说明.md)。
 
 生产部署：`npm run build` 产出 `frontend/dist` 静态文件，放到任意静态服务器；构建后后端也会直接托管 `frontend/dist`（访问 `http://127.0.0.1:8000/` 即可，不需要单独起前端）；前后端不同域时在构建前设置 `VITE_API_BASE=https://你的后端地址`，后端用 `CORS_ORIGINS` 放行前端域名。
 
