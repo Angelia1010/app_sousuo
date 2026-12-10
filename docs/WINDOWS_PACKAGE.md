@@ -37,7 +37,9 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\build_windows.ps1 -Ve
 - 每次推送到 PR 或 main 自动运行；
 - 也可以在 GitHub 仓库的 **Actions → Windows 安装包 → Run workflow** 手动运行，并填写版本号。
 
-运行完成后，在该次运行页面底部的 **Artifacts** 里下载 `MallAISearch-windows`（内含安装包和绿色版）。
+运行完成后，在该次运行页面底部的 **Artifacts** 里下载 `MallAISearch-windows`（内含安装包和绿色版，保留 30 天）。
+
+**发布正式版本**：推送 `v` 开头的标签（如 `git tag v0.2.0 && git push origin v0.2.0`），工作流会打包并把安装包和绿色版发布到仓库的 **Releases** 页面（预发布），长期有效。
 
 ## 三、安装和使用
 

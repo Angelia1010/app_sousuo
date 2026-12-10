@@ -3,6 +3,7 @@ name: Windows 安装包
 on:
   push:
     branches: [main]
+    tags: ["v*"]  # 推送 v0.1.0 这类标签时，打包并发布到 GitHub Release
     paths-ignore: ["**.md"]
   pull_request:
   workflow_dispatch:
@@ -28,6 +29,8 @@ jobs:
   build-windows:
     needs: test
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +43,7 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ github.event.inputs.version }}"
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart("v") }
           if (-not $v) { $v = "0.1.0" }
           ./packaging/windows/build_windows.ps1 -Version $v -SmokeTest
       - name: 上传安装包
@@ -51,3 +55,12 @@ jobs:
             build/*-portable.zip
           if-no-files-found: error
           retention-days: 30
+      - name: 发布到 GitHub Release（仅标签触发）
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $files = @(Get-ChildItem build/installer/*.exe) + @(Get-ChildItem build/*-portable.zip) | ForEach-Object { $_.FullName }
+          gh release create $tag @files --repo "${{ github.repository }}" --prerelease --title "商城AI搜索 $tag（Windows）" --notes-file docs/安装使用说明.md
