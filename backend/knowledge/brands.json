@@ -1,0 +1,22 @@
+{
+  "_说明": "品牌本体：alias 用于从商品名识别品牌，parent 表示子品牌归属（知识图谱 sub_brand_of 关系）。可自行增改。",
+  "brands": [
+    {"name": "一加", "alias": ["一加", "oneplus"], "parent": "OPPO"},
+    {"name": "Redmi", "alias": ["红米", "redmi"], "parent": "小米"},
+    {"name": "iQOO", "alias": ["iqoo"], "parent": "vivo"},
+    {"name": "华为", "alias": ["华为", "huawei", "mate", "pura", "nova", "畅享", "麦芒", "hi畅享"]},
+    {"name": "荣耀", "alias": ["荣耀", "honor"]},
+    {"name": "小米", "alias": ["小米", "xiaomi", "mi "]},
+    {"name": "苹果", "alias": ["苹果", "iphone", "apple", "ipad"]},
+    {"name": "OPPO", "alias": ["oppo", "find x", "reno"]},
+    {"name": "vivo", "alias": ["vivo"]},
+    {"name": "realme", "alias": ["realme", "真我"]},
+    {"name": "三星", "alias": ["三星", "samsung", "galaxy"]},
+    {"name": "中兴", "alias": ["中兴", "zte"]},
+    {"name": "努比亚", "alias": ["努比亚", "nubia", "红魔"]},
+    {"name": "魅族", "alias": ["魅族", "meizu"]},
+    {"name": "摩托罗拉", "alias": ["摩托罗拉", "motorola", "moto"]},
+    {"name": "联想", "alias": ["联想", "lenovo"]},
+    {"name": "中国移动", "alias": ["中国移动", "移动自有品牌"]}
+  ]
+}

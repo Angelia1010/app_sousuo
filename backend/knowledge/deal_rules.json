@@ -1,0 +1,17 @@
+{
+  "_说明": "机卡合一到手价规则。商品库里没有补贴数据，以下金额为【示例规则】，请运营按实际政策维护。到手价=机价-补贴-积分抵扣，全部由后端计算，大模型不生成价格。",
+  "is_example": true,
+  "contract_term_months": 24,
+  "contract_plan_name_pattern": "5G畅享套餐承诺合约方案-(\\d+)元档",
+  "contract_subsidy": [
+    {"plan_fee": 128, "rate": 0.05, "cap": 300},
+    {"plan_fee": 158, "rate": 0.08, "cap": 500},
+    {"plan_fee": 198, "rate": 0.10, "cap": 800},
+    {"plan_fee": 238, "rate": 0.12, "cap": 1000},
+    {"plan_fee": 298, "rate": 0.15, "cap": 1300},
+    {"plan_fee": 398, "rate": 0.18, "cap": 1800}
+  ],
+  "default_contract_fee": 198,
+  "deposit": {"name": "存费送机", "plan_fee": 128, "deposit": 1200, "subsidy_rate": 0.08, "cap": 600},
+  "points": {"rate": 100, "max_ratio": 0.05, "note": "100 积分抵 1 元，最多抵扣机价 5%"}
+}

@@ -1,0 +1,13 @@
+{
+  "_说明": "机型画像（知识图谱 suited_for 关系）。商品库没有拍照/续航等参数，这里用人工维护的机型定位做软偏好排序。match 为机型名正则（不区分大小写）。这是示例标注，请按实际运营口径维护；如有 phone_specs.csv 的真实参数会优先使用。",
+  "rules": [
+    {"match": "ultra|pura ?\\d+ ?pro|find x\\d|x\\d{3} ?(pro|ultra|s)|mate ?\\d+ ?pro|iphone ?1\\d ?pro|小米 ?1\\d ?pro|magic ?\\d", "tags": ["拍照"]},
+    {"match": "pro ?max|plus|pro\\+|ultra|note|max", "tags": ["大屏"]},
+    {"match": "畅享|nova|y\\d+|a\\d+|畅玩|k\\d+|z\\d+|turbo|ace|x\\d+i|老人|红米 ?note", "tags": ["长续航"]},
+    {"match": "mini|iphone ?1\\d$|iphone ?1\\d ?e|s\\d+ ?(pro)? ?mini|x200 ?pro ?mini", "tags": ["小屏轻巧"]},
+    {"match": "k\\d+|turbo|ace|iqoo|红魔|gt|neo|一加", "tags": ["游戏性能"]},
+    {"match": "畅享|畅玩|y\\d+|a\\d+[a-z]?|老人|nova ?\\d+ ?[^p]", "tags": ["性价比"]},
+    {"match": "畅享|畅玩|y\\d+|a\\d+|老人|大字", "tags": ["适合长辈"]},
+    {"match": "mate ?x|magic ?v|find n|fold|flip|折叠|pocket", "tags": ["折叠屏"]}
+  ]
+}
