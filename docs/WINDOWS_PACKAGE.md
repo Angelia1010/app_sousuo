@@ -15,7 +15,7 @@
 powershell -ExecutionPolicy Bypass -File packaging\windows\build_windows.ps1 -Version 0.1.0 -SmokeTest
 ```
 
-脚本会依次完成：创建打包用虚拟环境并安装依赖 → 构建前端 → Excel 入库 → PyInstaller 打包 → 生成绿色版 zip →（可选）冒烟测试 → Inno Setup 生成安装包。没有安装 Inno Setup 6 时，脚本会用 winget 或 choco 自动安装；都没有的话，从 <https://jrsoftware.org/isdl.php> 手动安装后重跑。
+脚本会依次完成：创建打包用虚拟环境并安装依赖 → 构建前端 → Excel 入库 → PyInstaller 打包 → 生成绿色版 zip →（可选）冒烟测试 → Inno Setup 生成安装包。**Inno Setup 6 是可选的**：只有装了它才会额外生成 `setup.exe` 安装包；没装时脚本只出免安装绿色版 zip，解压后双击 `MallAISearch.exe` 就能用，功能完全一样。需要安装包时，从 <https://jrsoftware.org/isdl.php> 下载安装 Inno Setup 6 后重跑即可（脚本不会自动下载）。
 
 | 参数 | 作用 |
 |---|---|
@@ -27,7 +27,7 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\build_windows.ps1 -Ve
 
 | 文件 | 说明 |
 |---|---|
-| `build\installer\MallAISearch-Setup-<版本>.exe` | 安装包 |
+| `build\installer\MallAISearch-Setup-<版本>.exe` | 安装包（需已安装 Inno Setup 6） |
 | `build\MallAISearch-<版本>-portable.zip` | 免安装绿色版，解压后运行 `MallAISearch.exe` |
 
 ## 二、没有 Windows 电脑：用 GitHub 自动打包

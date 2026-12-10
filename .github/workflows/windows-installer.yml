@@ -45,6 +45,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: 确保已安装 Inno Setup 6（打包脚本不再自动安装）
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
       - name: 预先装一次前端依赖（验证脚本能清理已存在的 node_modules）
         working-directory: app-搜索/frontend
         run: npm ci --no-audit --no-fund

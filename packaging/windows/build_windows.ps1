@@ -9,7 +9,7 @@
   产物：
       build\installer\MallAISearch-Setup-<版本>.exe   安装包
       build\MallAISearch-<版本>-portable.zip           免安装绿色版
-  需要：Python 3.10+、Node.js 18+；Inno Setup 6 未安装时会尝试用 winget / choco 自动安装。
+  需要：Python 3.10+、Node.js 18+。Inno Setup 6 可选：装了才额外生成 setup.exe，没装只出绿色版 zip。
 #>
 param(
   [string]$Version = "0.1.0",
@@ -131,26 +131,19 @@ if ($SmokeTest) {
 
 if ($SkipInstaller) { Write-Host "`n完成（未生成安装包）：$exe" -ForegroundColor Green; exit 0 }
 
-Step "生成安装包（Inno Setup）"
+Step "生成安装包（Inno Setup，可选）"
 $iscc = @(
   "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
   "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
   "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
 ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $iscc) {
-  Write-Host "未找到 Inno Setup 6，尝试自动安装…"
-  if (Get-Command winget -ErrorAction SilentlyContinue) {
-    winget install --id JRSoftware.InnoSetup -e --silent --accept-package-agreements --accept-source-agreements | Out-Host
-  } elseif (Get-Command choco -ErrorAction SilentlyContinue) {
-    choco install innosetup -y --no-progress | Out-Host
-  }
-  $iscc = @(
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
-    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-  ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+  Write-Host "`n完成（未生成 setup.exe）：" -ForegroundColor Green
+  Write-Host "  绿色版：$((Resolve-Path $zip).Path)"
+  Write-Host "  解压后双击 MallAISearch.exe 即可使用，不需要安装。"
+  Write-Host "  如需 setup.exe 安装包，请自行安装 Inno Setup 6（https://jrsoftware.org/isdl.php）后重跑本脚本。" -ForegroundColor DarkYellow
+  exit 0
 }
-if (-not $iscc) { throw "未找到 Inno Setup 6（ISCC.exe）。请从 https://jrsoftware.org/isdl.php 安装后重试，或加 -SkipInstaller 只出绿色版" }
 Run $iscc @("/Qp", "/DAppVersion=$Version", "packaging\windows\installer.iss")
 
 $setup = "build\installer\MallAISearch-Setup-$Version.exe"
