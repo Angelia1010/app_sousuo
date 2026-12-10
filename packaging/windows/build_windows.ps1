@@ -26,6 +26,10 @@ function Run($exe, [string[]]$argList) {
   if ($LASTEXITCODE -ne 0) { throw "命令失败（退出码 $LASTEXITCODE）：$exe $($argList -join ' ')" }
 }
 
+if ($Root.Path -match '[^\x00-\x7F]') {
+  Write-Host "提示：项目路径包含中文（$($Root.Path)），打包流程已支持；如遇到奇怪的路径错误，可把项目移到纯英文路径（如 C:\work\app_sousuo）再试。" -ForegroundColor DarkYellow
+}
+
 Step "检查 Python 和 Node.js"
 $py = (Get-Command python -ErrorAction SilentlyContinue)
 if (-not $py) { throw "未找到 python，请安装 Python 3.10+ 并勾选 Add to PATH" }
@@ -42,7 +46,41 @@ Run $vpy @("-m", "pip", "install", "-r", "backend\requirements.txt", "pyinstalle
 
 Step "构建前端"
 Push-Location frontend
-if (Test-Path package-lock.json) { Run npm @("ci", "--no-audit", "--no-fund") } else { Run npm @("install", "--no-audit", "--no-fund") }
+$nm = Join-Path (Get-Location) "node_modules"
+$stamp = Join-Path $nm ".build-lock-hash"
+$lockHash = if (Test-Path package-lock.json) { (Get-FileHash package-lock.json -Algorithm SHA256).Hash } else { "" }
+if ($lockHash -and (Test-Path $stamp) -and ((Get-Content $stamp -Raw).Trim() -eq $lockHash)) {
+  Write-Host "依赖未变化（package-lock.json 相同），跳过 npm ci"
+} else {
+  if (Test-Path $nm) {
+    # node_modules 里的文件被占用时 npm ci 会报 EPERM：先停掉本项目的 node 进程（如 npm run dev 开着的 vite），再删除并重试
+    $front = (Get-Location).Path
+    $procs = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+      Where-Object { $_.CommandLine -and $_.CommandLine -like "*$front*" })
+    if ($procs.Count -gt 0) {
+      Write-Host "发现本项目正在运行的 node 进程（多半是 npm run dev），先将其结束：" -ForegroundColor Yellow
+      $procs | ForEach-Object { Write-Host "  PID $($_.ProcessId)  $($_.CommandLine)"; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+      Start-Sleep -Seconds 2
+    }
+    $removed = $false
+    for ($i = 1; $i -le 5; $i++) {
+      try { Remove-Item -Recurse -Force $nm -ErrorAction Stop; $removed = $true; break }
+      catch { Write-Host "删除 node_modules 失败（第 $i 次），3 秒后重试：$($_.Exception.Message)" -ForegroundColor Yellow; Start-Sleep -Seconds 3 }
+    }
+    if (-not $removed) {
+      Pop-Location
+      throw @"
+无法删除 frontend\node_modules，有文件被其它程序占用。请依次尝试：
+  1. 关闭正在运行 npm run dev 的命令行窗口，以及打开了本项目的 VS Code 等编辑器；
+  2. 任务管理器中结束所有 node.exe；
+  3. 杀毒软件（含 Windows 安全中心）暂时放行本项目目录；
+  4. 手动删除 $nm 后，重新双击 build_windows.bat。
+"@
+    }
+  }
+  if (Test-Path package-lock.json) { Run npm @("ci", "--no-audit", "--no-fund") } else { Run npm @("install", "--no-audit", "--no-fund") }
+  if ($lockHash) { Set-Content -Path $stamp -Value $lockHash -Encoding ascii }
+}
 Run npm @("run", "build")
 Pop-Location
 

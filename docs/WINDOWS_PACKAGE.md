@@ -92,6 +92,8 @@ MallAISearch.exe --ingest       重建商品库
 
 | 现象 | 处理 |
 |---|---|
+| `npm ci` 报 `EPERM: operation not permitted, unlink ...node_modules...` | node_modules 里的文件被占用。脚本会自动结束本项目的 node 进程（如开着的 `npm run dev`）并重试删除；仍失败时按提示关闭编辑器、结束 node.exe、让杀毒软件放行后重试。依赖没变时脚本会跳过 `npm ci` |
+| 项目放在中文路径下 | 已支持（GitHub 上的打包就是在 `app-搜索` 目录下跑的）；遇到路径相关的奇怪错误时可移到纯英文路径再试 |
 | 双击 bat 后提示找不到 python / npm | 安装后重新打开窗口；安装 Python 时没勾选 PATH 的话需要重装并勾选 |
 | 打包时 pip 或 npm 下载很慢 | 设置国内镜像，如 `pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple`、`npm config set registry https://registry.npmmirror.com` |
 | 杀毒软件拦截 `MallAISearch.exe` | PyInstaller 打包的程序偶尔被误报，把安装目录加入信任 |
