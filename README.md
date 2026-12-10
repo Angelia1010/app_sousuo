@@ -23,7 +23,9 @@ npm install
 npm run dev                   # http://localhost:5173 ，/api 代理到 8000
 ```
 
-生产部署：`npm run build` 产出 `frontend/dist` 静态文件，放到任意静态服务器；前后端不同域时在构建前设置 `VITE_API_BASE=https://你的后端地址`，后端用 `CORS_ORIGINS` 放行前端域名。
+**Windows 安装包**：双击 `packaging\windows\build_windows.bat` 一键打包成 `setup.exe`，也可以由 GitHub Actions 自动打包，详见 [docs/WINDOWS_PACKAGE.md](docs/WINDOWS_PACKAGE.md)。
+
+生产部署：`npm run build` 产出 `frontend/dist` 静态文件，放到任意静态服务器；构建后后端也会直接托管 `frontend/dist`（访问 `http://127.0.0.1:8000/` 即可，不需要单独起前端）；前后端不同域时在构建前设置 `VITE_API_BASE=https://你的后端地址`，后端用 `CORS_ORIGINS` 放行前端域名。
 
 ### 配置大模型
 
@@ -65,7 +67,7 @@ npm run dev                   # http://localhost:5173 ，/api 代理到 8000
 
 ### 本体（知识图谱）
 
-入库时构建，约 490 个实体、2.6 万条关系：
+入库时构建，约 300 个实体、2.6 万条关系：
 
 ```
 Brand ──has_model──▶ PhoneModel ──variant──▶ SKU ──in_category──▶ Category
@@ -75,7 +77,7 @@ Brand ──has_model──▶ PhoneModel ──variant──▶ SKU ──in_ca
 Kind:手机 ──bundle_with──▶ ContractTier（128~398元档） ◀──is_contract_tier── 合约套餐 SKU
 ```
 
-- 1,342 条手机 SKU 聚合成 190 个机型（SPU），搜索结果按机型展示，不再刷屏同款不同色。
+- 手机终端类目中 1,198 条手机 SKU（其余是手表、摄像头等设备）聚合成 190 个机型（SPU），搜索结果按机型展示，不再刷屏同款不同色。
 - 选“小米”时自动包含子品牌 Redmi（`sub_brand_of`）。
 - 权益从套餐/权益包的名称、描述中识别（腾讯视频、爱奇艺、QQ音乐、加油券……），支撑“有腾讯视频会员的流量包”这类查询。
 

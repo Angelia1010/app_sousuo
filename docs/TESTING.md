@@ -139,7 +139,11 @@ python -m pytest -q
 
 > 测试会用 `backend/data/mall.db`，没有时自动从 Excel 构建。运行测试前不要在同一终端设置 `LLM_BASE_URL`，否则会调用大模型。
 
-## 7. 常见问题
+## 7. Windows 安装包
+
+打包、安装和验证步骤见 [WINDOWS_PACKAGE.md](WINDOWS_PACKAGE.md)。
+
+## 8. 常见问题
 
 | 现象 | 处理 |
 |---|---|

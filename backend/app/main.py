@@ -86,3 +86,11 @@ def parse(q: str):
     from .parser import chips_of
 
     return {"mode": mode, "filters": f.model_dump(), "chips": [c.model_dump() for c in chips_of(f)], "source": source}
+
+
+# 前端静态页面（npm run build 产物）。存在时由后端一起托管，安装包就是这种模式；
+# 前后端分开部署时不需要它。必须放在所有 /api 路由之后挂载。
+if settings.static_dir.is_dir() and (settings.static_dir / "index.html").exists():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="web")
