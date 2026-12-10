@@ -121,6 +121,8 @@ Kind:手机 ──bundle_with──▶ ContractTier（128~398元档） ◀──
 
 ## 测试
 
+完整的测试说明（Linux / Windows 启动步骤、大模型配置、14 个手工测试场景、自动化测试）见 [docs/TESTING.md](docs/TESTING.md)。
+
 ```bash
 cd backend
 python -m pytest -q                                   # 不依赖大模型
