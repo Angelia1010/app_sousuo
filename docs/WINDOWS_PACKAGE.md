@@ -39,7 +39,13 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\build_windows.ps1 -Ve
 
 运行完成后，在该次运行页面底部的 **Artifacts** 里下载 `MallAISearch-windows`（内含安装包和绿色版，保留 30 天）。
 
-**发布正式版本**：推送 `v` 开头的标签（如 `git tag v0.2.0 && git push origin v0.2.0`），工作流会打包并把安装包和绿色版发布到仓库的 **Releases** 页面（预发布），长期有效。
+**发布到 Releases（长期有效）**：
+
+1. 打开仓库 **Releases → Draft a new release**；
+2. **Choose a tag** 里输入新标签，如 `v0.1.0`，选 “Create new tag on publish”；**Target** 选要打包的分支（合并前选 `claude/project-thread-3qjd9s`，合并后选 `main`）；
+3. 标题随意，正文可粘贴 [安装使用说明.md](安装使用说明.md)，点 **Publish release**。
+
+发布后工作流会自动打包，约 10 分钟后安装包和绿色版会出现在这个 Release 的附件里。版本号取自标签（`v0.1.0` → `0.1.0`）。
 
 ## 三、安装和使用
 
