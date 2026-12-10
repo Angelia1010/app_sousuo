@@ -1,0 +1,78 @@
+name: Windows 安装包
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  release:
+    types: [published]  # 在 GitHub 网页发布 Release 时，自动打包并把安装包上传到该 Release
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 安装包版本号
+        default: "0.1.0"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 后端测试
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -q
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: app-搜索  # 故意放在中文目录下打包，验证中文路径
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app-搜索
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 确保已安装 Inno Setup 6（打包脚本不再自动安装）
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: 预先装一次前端依赖（验证脚本能清理已存在的 node_modules）
+        working-directory: app-搜索/frontend
+        run: npm ci --no-audit --no-fund
+      - name: 一键打包（含冒烟测试）
+        shell: pwsh
+        run: |
+          $v = "${{ github.event.inputs.version }}"
+          if ("${{ github.event_name }}" -eq "release") { $v = "${{ github.event.release.tag_name }}".TrimStart("v") }
+          if (-not $v) { $v = "0.1.0" }
+          ./packaging/windows/build_windows.ps1 -Version $v -SmokeTest
+      - name: 上传安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: MallAISearch-windows
+          path: |
+            app-搜索/build/installer/*.exe
+            app-搜索/build/*-portable.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: 上传到 GitHub Release（仅发布 Release 时）
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem build/installer/*.exe) + @(Get-ChildItem build/*-portable.zip) | ForEach-Object { $_.FullName }
+          gh release upload "${{ github.event.release.tag_name }}" @files --clobber --repo "${{ github.repository }}"
